@@ -4,7 +4,7 @@ Tuition-center management web app for team **AsyncSquad** (SY IT, Bhavan's Colle
 Teachers scan the centre QR to check in and out. Pay = **Rs 1.25 per minute by default** — the admin can change the per-minute rate in Admin > Settings.
 Admin sees attendance + salary and can press Pay.
 
-**Your role: frontend (Niraj).** This folder is the full React frontend code, same-to-same as the final demo.
+This folder is the full React frontend code, same-to-same as the final demo.
 Open it in VS Code and run it — no Lovable needed.
 
 Team: Niraj (Frontend), Devang Vyas + Navneet (Backend — FastAPI), Amit (Database — MySQL), Simran (UI/UX), Yashwi (Deployment).
