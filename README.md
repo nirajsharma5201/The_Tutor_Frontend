@@ -3,7 +3,7 @@
 Tuition-center management web app built by team **AsyncSquad** (SY IT, Bhavan's College, Mumbai).
 
 Teachers scan the centre QR code to check in and out. Pay is calculated per minute. Admin can view attendance, salary, and pay teachers.
-
+ 
 ## Team
 
 - **Niraj Sharma** — Frontend
