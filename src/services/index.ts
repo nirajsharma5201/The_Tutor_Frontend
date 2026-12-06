@@ -104,6 +104,23 @@ export async function addTeacher(input: {
   return { ok: true, teacher: JSON.parse(JSON.stringify(teacher)), message: `${teacher.name} added. They can log in with their Email ID and Password.` }
 }
 
+/** Remove a teacher (Admin only). The teacher is removed from the list,
+ *  can no longer log in, and their attendance + salary records go with them.
+ *  If they were checked in, that session is cleared too. */
+export async function removeTeacher(teacherId: string): Promise<{ ok: boolean; message: string }> {
+  await delay()
+  const t = teachersStore.find((x) => x.id === teacherId)
+  if (!t) return { ok: false, message: 'Teacher not found' }
+  teachersStore = teachersStore.filter((x) => x.id !== teacherId)
+  demoPasswords.delete(t.email.toLowerCase())
+  if (activeSession && activeSession.teacherId === teacherId) activeSession = null
+  notificationsStore = [
+    { id: 'n' + Date.now(), audience: 'admin', title: 'Teacher removed', body: `${t.name} was removed by the Admin.`, time: 'Just now', read: false },
+    ...notificationsStore,
+  ]
+  return { ok: true, message: `${t.name} removed` }
+}
+
 const delay = (ms = 150) => new Promise((r) => setTimeout(r, ms))
 const todayLabel = () => new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
 

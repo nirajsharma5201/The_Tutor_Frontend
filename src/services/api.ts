@@ -14,6 +14,7 @@ export const ENDPOINTS = {
   login: 'POST /auth/login', // email + password -> { role: "admin" | "teacher", teacher_id?, name }
   getTeachers: 'GET /teachers',
   addTeacher: 'POST /teachers', // { name, subject, phone, email, password }
+  removeTeacher: 'DELETE /teachers/{id}', // removes the teacher; call POST /salary/pay FIRST if salary is pending, so the payment is recorded before the teacher is removed. No new table or column needed.
   getBatches: 'GET /batches',
   assignBatch: 'POST /batches', // { date, time, class, teacher }
   getAttendance: 'GET /teachers/{id}/attendance', // Date, Batch, Time only — no minutes, no total

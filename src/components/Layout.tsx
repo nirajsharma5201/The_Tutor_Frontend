@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { useApp } from '../context/AppContext'
 import { getNotifications } from '../services'
@@ -25,6 +25,25 @@ export default function Layout({ tabs }: { tabs: { to: string; label: string; ic
   const navigate = useNavigate()
   const [showBell, setShowBell] = useState(false)
   const [items, setItems] = useState<NotificationItem[]>([])
+  const bellRef = useRef<HTMLDivElement>(null)
+
+  // Normal dropdown behaviour (like other websites): click anywhere
+  // outside the bell panel, or press Escape, and it closes.
+  useEffect(() => {
+    if (!showBell) return
+    const onDown = (e: MouseEvent) => {
+      if (bellRef.current && !bellRef.current.contains(e.target as Node)) setShowBell(false)
+    }
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setShowBell(false)
+    }
+    document.addEventListener('mousedown', onDown)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('mousedown', onDown)
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [showBell])
 
   const openBell = async () => {
     if (!showBell && role) {
@@ -61,19 +80,38 @@ export default function Layout({ tabs }: { tabs: { to: string; label: string; ic
             <p className="whitespace-nowrap text-xs text-muted dark:text-slate-400">{role === 'admin' ? 'Admin' : 'Teacher'} · {userName || 'Demo'}</p>
           </div>
         </div>
-        <div className="relative flex items-center gap-2">
-          <button
-            onClick={openBell}
-            aria-label="Notifications"
-            className="relative whitespace-nowrap rounded-lg border border-slate-200 dark:border-slate-700 px-2 py-1.5 text-sm font-medium text-muted dark:text-slate-400"
-          >
-            🔔
-            {unreadCount > 0 && (
-              <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-danger text-[11px] font-bold text-white">
-                {unreadCount}
-              </span>
+        <div className="flex items-center gap-2">
+          <div ref={bellRef} className="relative">
+            <button
+              onClick={openBell}
+              aria-label="Notifications"
+              className="relative whitespace-nowrap rounded-lg border border-slate-200 dark:border-slate-700 px-2 py-1.5 text-sm font-medium text-muted dark:text-slate-400"
+            >
+              🔔
+              {unreadCount > 0 && (
+                <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-danger text-[11px] font-bold text-white">
+                  {unreadCount}
+                </span>
+              )}
+            </button>
+            {showBell && (
+              <div className="absolute right-0 top-11 z-20 w-72 rounded-2xl bg-white dark:bg-slate-800 p-4 shadow-lg">
+                <div className="flex items-center justify-between">
+                  <p className="font-semibold">Notifications</p>
+                  <button onClick={onBellMarkAll} className="text-xs font-medium text-primary">Mark all as read</button>
+                </div>
+                <div className="mt-3 space-y-2">
+                  {items.length === 0 && <p className="text-sm text-muted dark:text-slate-400">No notifications</p>}
+                  {items.slice(0, 5).map((n) => (
+                    <div key={n.id} className="rounded-lg bg-slate-50 dark:bg-slate-700 p-2.5">
+                      <p className="text-sm font-semibold">{n.title}</p>
+                      <p className="text-xs text-muted dark:text-slate-400">{n.body}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
             )}
-          </button>
+          </div>
           <button
             onClick={toggleTheme}
             aria-label={theme === 'dark' ? 'Switch to Light mode' : 'Switch to Dark mode'}
@@ -84,23 +122,6 @@ export default function Layout({ tabs }: { tabs: { to: string; label: string; ic
           <button onClick={onLogout} className="whitespace-nowrap rounded-lg border border-slate-200 dark:border-slate-700 px-2 py-1.5 text-sm font-medium text-muted dark:text-slate-400 sm:px-3">
             Logout
           </button>
-          {showBell && (
-            <div className="absolute right-0 top-11 z-20 w-72 rounded-2xl bg-white dark:bg-slate-800 p-4 shadow-lg">
-              <div className="flex items-center justify-between">
-                <p className="font-semibold">Notifications</p>
-                <button onClick={onBellMarkAll} className="text-xs font-medium text-primary">Mark all as read</button>
-              </div>
-              <div className="mt-3 space-y-2">
-                {items.length === 0 && <p className="text-sm text-muted dark:text-slate-400">No notifications</p>}
-                {items.slice(0, 5).map((n) => (
-                  <div key={n.id} className="rounded-lg bg-slate-50 dark:bg-slate-700 p-2.5">
-                    <p className="text-sm font-semibold">{n.title}</p>
-                    <p className="text-xs text-muted dark:text-slate-400">{n.body}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
         </div>
       </header>
 
